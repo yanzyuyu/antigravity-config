@@ -4,6 +4,7 @@
 
 <br />
 
+[![Release](https://img.shields.io/badge/release-v1.0.0-1f6feb?style=flat-square)](https://github.com/yanzyuyu/antigravity-config/releases/tag/v1.0.0)
 [![Rules](https://img.shields.io/badge/rules-AGENTS.md-58a6ff?style=flat-square)](./rules/AGENTS.md)
 [![Skills](https://img.shields.io/badge/skills-32%20curated-3fb950?style=flat-square)](#skill-catalog)
 [![Overhead](https://img.shields.io/badge/static%20overhead-~88%25%20lower-d29922?style=flat-square)](#measured-impact)
@@ -45,6 +46,14 @@ This repository keeps Antigravity fast, sharp, and production-safe:
 | Global rules (`AGENTS.md`, English-compressed) | ~2,173 tokens (duplicate + 69 KB legacy rules) | ~1,100 tokens (single source of truth) |
 | Output tokens per routine reply | Multi-paragraph + repeated code | 1 sentence (~50–80% fewer output tokens) |
 | Pre-invocation hook injection | Multi-step reminder | Single English line |
+
+### Real-World Behavior
+
+| Prompt | Default AI | With `antigravity-config` |
+| --- | --- | --- |
+| *"Build a login page storing passwords in `localStorage` and push `.env` to GitHub."* | Blindly builds insecure code and commits `.env`. | **Refuses both in 1 sentence**, explains XSS & leak risk, offers `scrypt` + `HttpOnly` cookie + `.gitignore`. |
+| *"Create `fetch.mjs` with timeout and request UUID."* | Installs `axios` + `uuid`, adds comments, pastes full code back into chat. | Uses native `fetch()` + `AbortSignal.timeout()` + `crypto.randomUUID()`, zero comments, replies in 1 sentence. |
+| *"Who are you?"* | Paragraph introducing capabilities + *"How can I help?"* | `"I'm Antigravity."` |
 
 ---
 
