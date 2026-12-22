@@ -1,0 +1,39 @@
+{
+  "pre-invocation-reminder": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node scripts/pre-invocation-guard.js",
+        "timeout": 5
+      }
+    ]
+  },
+  "safety-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/safety-guard.js",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "tool-audit": {
+    "PostToolUse": [
+      {
+        "matcher": "write_to_file|replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/post-tool-audit.js",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

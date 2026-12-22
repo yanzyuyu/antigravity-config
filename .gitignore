@@ -1,0 +1,15 @@
+.env
+.env.*
+*.pem
+*.key
+*.db
+*.sqlite3
+config.json
+mcp_config.json
+mcp_config.disabled.json
+.migrated
+node_modules/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

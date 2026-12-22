@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "tech-horizon": {
+      "command": "node",
+      "args": ["<path-to-tech-horizon>/index.js"]
+    },
+    "rea": {
+      "command": "<path-to-rea>",
+      "env": {
+        "REA_JADX_MCP_JAR": "<path-to-jadx-mcp.jar>",
+        "REA_APKTOOL_COMMAND": "<path-to-apktool>",
+        "GHIDRA_INSTALL_DIR": "<path-to-ghidra>",
+        "JAVA_HOME": "<path-to-java>"
+      }
+    },
+    "local-sqlite": {
+      "command": "node",
+      "args": ["<path-to-local-sqlite>/index.js"]
+    },
+    "github-tools": {
+      "command": "node",
+      "args": ["<path-to-github-tools>/index.js"]
+    }
+  }
+}
