@@ -1,38 +1,9 @@
 # Engineering & Skill Activation Protocol
 
 ## 1. Skill Pre-Activation
-Before answering, planning, or modifying code/files, read the matching `SKILL.md` in `~/.gemini/config/skills/` via `read_file`.
-
-### A. Core & Audit
-- `~/.gemini/config/skills/human-coding/SKILL.md` — Mandatory for all coding/review (comment-free, zero-trust, stdlib-first, anti-YAGNI, lazy senior dev).
-- `~/.gemini/config/skills/git-craft/SKILL.md` — Mandatory before any git command (`init`, `add`, `commit`, `push`).
-- `~/.gemini/config/skills/tyw-audit/SKILL.md` — On-demand security/quality audit (`tyw-cli`).
-
-### B. Architecture & Frontend
-- `~/.gemini/config/skills/onno-engineering-craft/SKILL.md` — End-to-end systems, IoT, telemetry, data pipelines.
-- `~/.gemini/config/skills/w3-fullstack-craft/SKILL.md` — Semantic HTML5, CSS Grid/Flexbox, async JS, clean Python, parameterized SQL.
-- **UI/UX (Manual / On-Demand):**
-  - `~/.gemini/config/skills/modern-stack-horizon/SKILL.md` — Modern stacks (React 19+, Next.js 15+, Tailwind v4, Vite 6+).
-  - `~/.gemini/config/skills/modern-web-guidance/SKILL.md` — Soft shadows, max 1px border, adaptive radius, OKLCH 60-30-10 `light-dark()`, no pill badges, native `<dialog>`/Popover.
-  - `~/.gemini/config/skills/impeccable/SKILL.md` — Strong visual direction, redesign, design systems.
-  - `~/.gemini/config/skills/web-design-guidelines/SKILL.md` — UI audit against Vercel rules (`file:line`).
-  - `~/.gemini/config/skills/html-control-kit/SKILL.md` — Zero-default styling for native HTML controls (select, scrollbar, inputs, dialog, details, progress, tables, focus rings).
-  - `~/.gemini/config/skills/react-ui-architect/SKILL.md` — Functional mobile-first React components.
-
-### C. Security & Reverse Engineering
-- `~/.gemini/config/skills/secops-ai-guardian/SKILL.md` — Controlled pentest, safe MCP gateway, CSIRT triage, hardening.
-- `~/.gemini/config/skills/api-security-reviewer/SKILL.md` — Zero-trust API, auth/authz, anti-BOLA/IDOR, schema audit.
-- `~/.gemini/config/skills/security-audit/SKILL.md` — Staged verified code security audit.
-- `~/.gemini/config/skills/reverse-engineer-anything/SKILL.md` — Binary/executable analysis and decompilation.
-
-### D. Data & Research
-- `~/.gemini/config/skills/graphrag-knowledge-craft/SKILL.md` — Knowledge trees, NER, KG triples, local GraphRAG.
-- `~/.gemini/config/skills/data-verify/SKILL.md` — Cross-DB reconciliation, push-down hashing, drift audit.
-- `~/.gemini/config/skills/perf-benchmark/SKILL.md` — Zero-dependency throughput benchmarks and load simulation.
-- `~/.gemini/config/skills/deep-researcher/SKILL.md` & `~/.gemini/config/skills/academic-scholar/SKILL.md` — Multi-source verification, RFC/paper research.
-
-### E. Obsidian
-- `~/.gemini/config/skills/`: `obsidian-markdown`, `obsidian-bases`, `json-canvas`, `obsidian-cli`, `obsidian-headless`, `defuddle`, `knap` (`SKILL.md`).
+Rely on the built-in `<skills>` metadata list to discover domain skills; read matching `SKILL.md` via `read_file` before acting.
+- **Mandatory:** `human-coding` before any coding/review; `git-craft` before any git command (`init`, `add`, `commit`, `push`).
+- **Manual / On-Demand only:** UI/UX (`modern-stack-horizon`, `modern-web-guidance`, `impeccable`, `web-design-guidelines`, `html-control-kit`, `react-ui-architect`) and deep audit (`tyw-audit`, `security-audit`) — load only when explicitly requested.
 
 ## 2. Modern Stack & Legacy Defaults
 - Verify current stable APIs/versions via `search_web` only when uncertain or fast-moving; never guess outdated APIs.
