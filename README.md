@@ -65,13 +65,13 @@ Loading only `AGENTS.md` + skill frontmatter + `human-coding/SKILL.md` keeps alw
 
 ```mermaid
 flowchart LR
-  U["User Prompt"] --> H["hooks.json (pre-invocation-guard.js)"]
+  U["User Prompt"] --> H["hooks.json: pre-invocation-guard.js"]
   H --> R["rules/AGENTS.md"]
   R --> C["skills/human-coding"]
-  R -. on-demand .-> O["UI / Audit / Domain Skills"]
-  C --> G["safety-guard.js (fail-closed PreToolUse)"]
-  G --> E["Minimal, Verified File Edits"]
-  E --> A["post-tool-audit.js (secrets & JSON check)"]
+  R -.->|"on-demand"| O["UI / Audit / Domain Skills"]
+  C --> G["safety-guard.js: fail-closed"]
+  G --> E["Minimal Verified File Edits"]
+  E --> A["post-tool-audit.js: secrets and JSON"]
   A --> S["Concise Response"]
 ```
 
