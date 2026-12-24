@@ -43,13 +43,13 @@ Numbers below are reproduced directly by running `node scripts/measure-tokens.mj
 
 | Component | Files | Bytes | Est. Tokens (bytes / 4) |
 | --- | ---: | ---: | ---: |
-| `rules/AGENTS.md` | 1 | 3229 | 808 |
+| `rules/AGENTS.md` | 1 | 3141 | 786 |
 | `skills/human-coding/SKILL.md` | 1 | 3395 | 849 |
 | All `SKILL.md` frontmatter (metadata) | 32 | 10452 | 2613 |
 | All `SKILL.md` full body (if all loaded) | 32 | 239822 | 59956 |
-| `scripts/*.{js,mjs,cjs}` | 4 | 11260 | 2815 |
+| `scripts/*.{js,mjs,cjs}` | 4 | 11299 | 2825 |
 
-Loading only `AGENTS.md` + skill frontmatter + `human-coding/SKILL.md` keeps always-on context around **~4,270 estimated tokens**, instead of loading all **~59,956 estimated tokens** of full skill bodies up front.
+Loading only `AGENTS.md` + skill frontmatter + `human-coding/SKILL.md` keeps always-on context around **~4,248 estimated tokens**, instead of loading all **~59,956 estimated tokens** of full skill bodies up front.
 
 ### Real-World Behavior
 

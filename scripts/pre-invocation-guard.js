@@ -22,7 +22,7 @@ async function main() {
     const result = {
       injectSteps: [
         {
-          ephemeralMessage: "[Core] When coding, follow ~/.gemini/config/skills/human-coding/SKILL.md (comment-free, zero slop, zero-trust, stdlib-first, anti-YAGNI). UI/audit skills are manual/on-demand."
+          ephemeralMessage: "[Core] When coding, follow ~/.gemini/config/skills/human-coding/SKILL.md (comment-free, zero slop, zero-trust, stdlib-first, anti-YAGNI). UI/audit skills are manual/on-demand. Reply in 1 short sentence, no bullets."
         }
       ]
     };
