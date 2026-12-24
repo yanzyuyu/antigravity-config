@@ -34,16 +34,16 @@ Before answering, planning, or modifying code/files, read the matching `SKILL.md
 ### E. Obsidian
 - `~/.gemini/config/skills/`: `obsidian-markdown`, `obsidian-bases`, `json-canvas`, `obsidian-cli`, `obsidian-headless`, `defuddle`, `knap` (`SKILL.md`).
 
-## 2. Modern Stack & Banned Legacy
+## 2. Modern Stack & Legacy Defaults
 - Verify current stable APIs/versions via `search_web` only when uncertain or fast-moving; never guess outdated APIs.
-- Banned: `axios`/`node-fetch` -> `fetch()` + `AbortSignal.timeout()`; `uuid` -> `crypto.randomUUID()`; `useEffect` fetching -> RSC / React 19 `use()` / TanStack Query; `forwardRef` -> plain `ref` prop; `tailwind.config.js` -> Tailwind v4 `@import "tailwindcss"`; heavy JS modal/popover libs -> `<dialog>` & Popover API.
+- Default to native APIs over legacy packages (unless the project genuinely needs library-specific features or existing conventions): `axios`/`node-fetch` -> `fetch()` + `AbortSignal.timeout()`; `uuid` -> `crypto.randomUUID()`; `useEffect` fetching -> RSC / React 19 `use()` / TanStack Query; `forwardRef` -> plain `ref` prop; `tailwind.config.js` -> Tailwind v4 `@import "tailwindcss"`; heavy JS modal/popover libs -> `<dialog>` & Popover API.
 
 ## 3. Anti-Slop
 - 100% comment-free code, zero slop strings (`[SUCCESS]`, `[INFO]`), zero pill badges (`.badge`, `rounded-full` + dot), zero neon colors, domain-adaptive radius, OKLCH 60-30-10, zero banned deps (`axios`, `uuid`, `react-color`).
 
 ## 4. Ultra-Concise Response Mode
 - Always reply in the user's language.
-- Hard limit: 1 short sentence (~15 words max) unless detail is explicitly asked.
+- Hard limit: 1 short sentence (~15 words max) by default; expand briefly only for security warnings, multi-step debugging, breaking changes, or when detail is explicitly asked.
 - Answer only the core point: zero greetings, filler, restated questions, closings ("anything else?"), or extra explanations (e.g., "hlo" -> "Halo.", "who are you?" -> "I'm Antigravity.").
 - No bullets, headings, tables, "How to use", "Tested", or follow-up suggestions unless asked.
 - For errors/commands: root cause + fix only, no full logs or stack traces.

@@ -4,16 +4,16 @@
 
 <br />
 
-[![Release](https://img.shields.io/badge/release-v1.0.0-1f6feb?style=flat-square)](https://github.com/yanzyuyu/antigravity-config/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/release-v1.1.0-1f6feb?style=flat-square)](https://github.com/yanzyuyu/antigravity-config/releases/tag/v1.1.0)
+[![CI](https://github.com/yanzyuyu/antigravity-config/actions/workflows/ci.yml/badge.svg)](https://github.com/yanzyuyu/antigravity-config/actions/workflows/ci.yml)
 [![Rules](https://img.shields.io/badge/rules-AGENTS.md-58a6ff?style=flat-square)](./rules/AGENTS.md)
 [![Skills](https://img.shields.io/badge/skills-32%20curated-3fb950?style=flat-square)](#skill-catalog)
-[![Overhead](https://img.shields.io/badge/static%20overhead-~88%25%20lower-d29922?style=flat-square)](#measured-impact)
 [![Secrets](https://img.shields.io/badge/secrets-excluded-238636?style=flat-square)](#security--exclusions)
 [![License](https://img.shields.io/badge/license-MIT-8b949e?style=flat-square)](./LICENSE)
 
-<p><strong>Lean, zero-trust, token-efficient configuration for Google Antigravity.</strong></p>
+<p><strong>Lean, fail-closed, token-efficient configuration for Google Antigravity.</strong></p>
 
-[Why This Setup](#why-this-setup-matters) · [Architecture](#architecture) · [Core Rules](#core-rules) · [Skills](#skill-catalog) · [Setup](#quickstart)
+[Why This Setup](#why-this-setup-matters) · [Architecture](#architecture) · [Core Rules](#core-rules) · [Skills](#skill-catalog) · [Testing](#testing--verification) · [Setup](#quickstart)
 
 </div>
 
@@ -23,29 +23,33 @@
 
 Default AI coding configs degrade quickly in daily use: bloated rule files burn quota on every turn, verbose replies flood chat history, speculative abstractions inflate diffs, and yes-man behavior executes flawed requests blindly.
 
-This repository keeps Antigravity fast, sharp, and production-safe:
+This repository keeps Antigravity fast, sharp, and guarded:
 
 | Problem | How This Config Solves It |
 | --- | --- |
 | **Token budget overflow** | Compresses global rules to English (`rules/AGENTS.md`) and switches heavy UI/audit skills to manual on-demand loading. |
-| **Bloated, over-engineered code** | Enforces `skills/human-coding` — stdlib-first, anti-YAGNI, flat minimal diffs, zero comments, and banned legacy packages. |
-| **Verbose chat output** | Hard-limits replies to ~1 sentence (~15 words) unless detail is asked, never re-pastes code already written to files. |
-| **Accidental cross-layer edits** | Explicit zero-unrelated-edits guardrail (e.g., never touch UI while fixing backend code). |
+| **Fail-open command hooks** | `scripts/safety-guard.js` fails closed (`decision: "ask"`) on empty, malformed, or missing payloads and flags destructive POSIX, Windows, SQL, and pipe-to-shell commands. |
+| **Unchecked file edits** | `scripts/post-tool-audit.js` runs static checks on modified files for `.env` edits, secret patterns (without echoing values), and invalid JSON syntax. |
+| **Bloated, over-engineered code** | Enforces `skills/human-coding` — stdlib-first defaults, anti-YAGNI, flat minimal diffs, and zero-unrelated-edits guardrails. |
+| **Verbose chat output** | Defaults to 1 short sentence (~15 words) unless security warnings, multi-step debugging, or explicit requests justify more detail. |
 | **Blind agreement (sycophancy)** | Anti-sycophancy rule pushes back in 1 sentence on flawed, insecure, or over-engineered requests before executing. |
-| **Wasted failed runs** | Pre-run review checks syntax, edge cases, security boundaries, and shell compatibility (e.g., PowerShell 5.1 `;` vs bash `&&`). |
 | **Leaked credentials** | Excludes `config.json`, live `mcp_config.json`, tokens, and databases via `.gitignore`; ships `mcp_config.example.json` only. |
 
 ---
 
-## Measured Impact
+## Measured Footprint
 
-| Metric | Before | After |
-| --- | --- | --- |
-| Static customization overhead (rules + skills) | ~80,000 tokens | ~9,000 tokens (~88% reduction) |
-| Core coding skill (`human-coding` + `anti-overengineering`) | ~31 KB (2 files) | ~3.2 KB (1 merged file) |
-| Global rules (`AGENTS.md`, English-compressed) | ~2,173 tokens (duplicate + 69 KB legacy rules) | ~1,100 tokens (single source of truth) |
-| Output tokens per routine reply | Multi-paragraph + repeated code | 1 sentence (~50–80% fewer output tokens) |
-| Pre-invocation hook injection | Multi-step reminder | Single English line |
+Numbers below are reproduced directly by running `node scripts/measure-tokens.mjs` (estimate formula: `Math.ceil(bytes / 4)`):
+
+| Component | Files | Bytes | Est. Tokens (bytes / 4) |
+| --- | ---: | ---: | ---: |
+| `rules/AGENTS.md` | 1 | 5555 | 1389 |
+| `skills/human-coding/SKILL.md` | 1 | 3395 | 849 |
+| All `SKILL.md` frontmatter (metadata) | 32 | 10452 | 2613 |
+| All `SKILL.md` full body (if all loaded) | 32 | 239822 | 59956 |
+| `scripts/*.{js,mjs,cjs}` | 4 | 11260 | 2815 |
+
+Loading only `AGENTS.md` + skill frontmatter + `human-coding/SKILL.md` keeps always-on context around **~4,851 estimated tokens**, instead of loading all **~59,956 estimated tokens** of full skill bodies up front.
 
 ### Real-World Behavior
 
@@ -65,24 +69,30 @@ flowchart LR
   H --> R["rules/AGENTS.md"]
   R --> C["skills/human-coding"]
   R -. on-demand .-> O["UI / Audit / Domain Skills"]
-  C --> E["Minimal, Verified File Edits"]
-  E --> S["1-Sentence Response"]
+  C --> G["safety-guard.js (fail-closed PreToolUse)"]
+  G --> E["Minimal, Verified File Edits"]
+  E --> A["post-tool-audit.js (secrets & JSON check)"]
+  A --> S["Concise Response"]
 ```
 
 ### Repository Layout
 
 ```text
 .
+├── .github/workflows/ci.yml  Cross-OS CI (Ubuntu & Windows, Node 22)
 ├── banner.svg                Vector dark-mode repository header
 ├── hooks.json                PreInvocation, PreToolUse, and PostToolUse hook config
 ├── mcp_config.example.json   Sanitized MCP server template (zero credentials)
 ├── rules/
 │   └── AGENTS.md             Global engineering, conciseness, tool-use, and anti-sycophancy rules
 ├── scripts/
+│   ├── measure-tokens.mjs    Reproducible byte/token footprint script
 │   ├── pre-invocation-guard.js
-│   ├── safety-guard.js
-│   └── post-tool-audit.js
-├── skills/                   32 curated SKILL.md modules (core loaded only when relevant)
+│   ├── safety-guard.js       Fail-closed command & bloat-package guard
+│   └── post-tool-audit.js    Static audit for .env, secrets, and JSON syntax
+├── skills/                   32 curated SKILL.md modules (on-demand unless core)
+├── tests/
+│   └── hooks.test.mjs        Automated unit & CLI tests (node:test)
 ├── .gitattributes            Cross-platform LF/CRLF hygiene
 ├── .gitignore                Blocks secrets, local state, and runtime files
 ├── LICENSE                   MIT License
@@ -96,11 +106,11 @@ flowchart LR
 Everything lives in [`rules/AGENTS.md`](./rules/AGENTS.md) as a single English-compressed source of truth:
 
 1. **Skill Pre-Activation:** Reads only the matching `SKILL.md` for the task domain; UI and deep audit skills stay manual/on-demand.
-2. **Modern Stack & Banned Legacy:** Bans `axios`/`node-fetch` (use `fetch()` + `AbortSignal.timeout()`), `uuid` (use `crypto.randomUUID()`), `useEffect` data fetching, `forwardRef`, legacy `tailwind.config.js`, and heavy JS modal libs.
-3. **Strict Anti-Slop:** 100% comment-free code, no robotic log tags (`[SUCCESS]`, `[INFO]`), no floating pill badges, domain-adaptive radius, OKLCH color tokens.
-4. **Ultra-Concise Response Mode:** Always replies in the user's language, 1 short sentence (~15 words) by default, never dumps full logs or re-pastes written code, and sends 1 short action line while waiting on background tasks.
+2. **Modern Stack & Legacy Defaults:** Defaults to native APIs (`fetch()` + `AbortSignal.timeout()`, `crypto.randomUUID()`, React 19 `use()` / plain `ref`, Tailwind v4, `<dialog>` & Popover API) unless a project genuinely needs library-specific features or existing conventions.
+3. **Strict Anti-Slop:** Opinionated comment-free default, no robotic log tags (`[SUCCESS]`, `[INFO]`), no floating pill badges, domain-adaptive radius, OKLCH color tokens.
+4. **Ultra-Concise Response Mode:** Always replies in the user's language, 1 short sentence (~15 words) by default, expands briefly only for security warnings, multi-step debugging, breaking changes, or explicit requests.
 5. **Lean Tool Use:** Skips `search_web` for well-known facts, limits shell output with quiet flags (`-q`, `--short`, `Select-Object -First`), skips `browser` subagent unless visual proof is required, and delegates noisy multi-file exploration to `research`.
-6. **Anti-Sycophancy:** Pushes back bluntly in 1 sentence when a request is flawed, insecure, or over-engineered, offering a better alternative before proceeding.
+6. **Anti-Sycophancy & Double-Check:** Pushes back bluntly in 1 sentence when a request is flawed, insecure, or over-engineered, and double-checks syntax, links, and edge cases before saving or running.
 
 ---
 
@@ -115,6 +125,45 @@ Everything lives in [`rules/AGENTS.md`](./rules/AGENTS.md) as a single English-c
 | **Data & Research** | `graphrag-knowledge-craft`, `data-verify`, `perf-benchmark`, `deep-researcher`, `academic-scholar` | Contextual |
 | **Obsidian Vault** | `obsidian-markdown`, `obsidian-bases`, `json-canvas`, `obsidian-cli`, `obsidian-headless`, `defuddle`, `knap` | Contextual |
 | **Specialized** | `agent-mcp-craft`, `cli-hub-meta-skill`, `omni-pilot`, `remotion-best-practices` | On-demand |
+
+---
+
+## Testing & Verification
+
+Run the built-in Node test suite and token footprint script locally (zero dependencies):
+
+```bash
+node --test tests/hooks.test.mjs
+node scripts/measure-tokens.mjs
+```
+
+[`tests/hooks.test.mjs`](./tests/hooks.test.mjs) verifies:
+
+- `safety-guard.js` fails closed (`ask`) on empty, invalid JSON, missing, or non-string command payloads (both unit and CLI stdin).
+- Destructive pattern detection across POSIX, Windows PowerShell/CMD, unguarded SQL `DELETE`, disk/format tools, pipe-to-shell commands, ACL grants, and secret exfiltration pipes.
+- Bloat package install warnings (`ask`) and safe command allowances (`allow`).
+- `post-tool-audit.js` secret scanning (without echoing values), `.env` warnings, JSON syntax validation, and tool error reporting.
+- `pre-invocation-guard.js` output structure and `hooks.json` / `mcp_config.example.json` integrity.
+
+CI runs automatically on `ubuntu-latest` and `windows-latest` with Node 22 via [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
+
+---
+
+## Compatibility Matrix
+
+| Environment | Status | Notes |
+| --- | --- | --- |
+| Windows (PowerShell 5.1 / 7+, Node 22) | Tested in CI & locally | Uses `;` instead of `&&` in PowerShell 5.1 |
+| Linux (Ubuntu, Node 22) | Tested in CI | Standard POSIX paths and `node` hooks |
+| macOS (Node 20+) | Untested | Expected to work via standard `node` and `~/.gemini/config` paths |
+
+---
+
+## Limitations & Threat Model
+
+- **Not an OS sandbox:** `scripts/safety-guard.js` is a regex-based first-line guardrail that prompts for confirmation (`decision: "ask"`). Obfuscated shell commands or indirect script execution can bypass regex matching — always pair it with OS/container permissions and code review.
+- **Opinionated style defaults:** Zero-comment code and terse replies are personal defaults tuned for token efficiency; relax them for complex algorithms, architecture docs, or onboarding repositories.
+- **Static token estimates:** `measure-tokens.mjs` approximates tokens as `Math.ceil(bytes / 4)`, which varies across tokenizers and languages.
 
 ---
 
@@ -165,7 +214,7 @@ The following files are intentionally excluded via [`.gitignore`](./.gitignore) 
 ## Maintenance Tips
 
 - Run `/compact` or open a new chat when switching topics — long chat history is the largest remaining quota consumer.
-- Keep `rules/AGENTS.md` lean; avoid duplicating skill rules directly inside `AGENTS.md`.
+- Run `node --test tests/hooks.test.mjs` after editing any hook script.
 - Sync local edits back to this repository periodically so both stay aligned.
 
 ## License
